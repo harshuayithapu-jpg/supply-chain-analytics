@@ -1,0 +1,17 @@
+# Copy this file to ~/.dbt/profiles.yml
+# Fill in your own Snowflake credentials
+# NEVER commit your actual profiles.yml to GitHub
+
+supply_chain_dbt:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: YOUR_ORG-YOUR_ACCOUNT    # e.g. myorg-abc12345
+      user: YOUR_SNOWFLAKE_USERNAME
+      password: YOUR_SNOWFLAKE_PASSWORD
+      role: ACCOUNTADMIN
+      database: SUPPLY_CHAIN_DB
+      warehouse: SUPPLY_WH
+      schema: RAW
+      threads: 4

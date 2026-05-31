@@ -1,0 +1,127 @@
+version: 2
+
+models:
+  - name: stg_orders
+    description: "Cleaned order lines from raw DataCo supply chain data. 
+                  One row per order item — an order can have multiple items."
+    columns:
+      - name: order_item_id
+        description: "Unique identifier for each order line item. Primary key."
+        tests:
+          - not_null
+          - unique
+      - name: order_id
+        description: "Order identifier. One order can have multiple line items."
+        tests:
+          - not_null
+      - name: customer_id
+        description: "Foreign key to stg_customers."
+        tests:
+          - not_null
+      - name: product_id
+        description: "Foreign key to stg_products."
+        tests:
+          - not_null
+      - name: order_date
+        description: "Date the order was placed."
+        tests:
+          - not_null
+      - name: quantity
+        description: "Number of units ordered."
+        tests:
+          - not_null
+      - name: revenue
+        description: "Total sales value for this order line."
+        tests:
+          - not_null
+      - name: delivery_status
+        description: "Current delivery status of the order."
+        tests:
+          - not_null
+          - accepted_values:
+              name: accepted_delivery_status
+              values: ['ADVANCE SHIPPING', 'LATE DELIVERY', 
+                       'SHIPPING ON TIME', 'SHIPPING CANCELED']
+      - name: late_delivery_risk
+        description: "1 if at risk of late delivery, 0 if not."
+        tests:
+          - not_null
+          - accepted_values:
+              name: accepted_late_delivery_risk
+              values: [0, 1]
+
+  - name: stg_customers
+    description: "Distinct customers derived from order data. 
+                  One row per unique customer."
+    columns:
+      - name: customer_id
+        description: "Unique customer identifier. Primary key."
+        tests:
+          - not_null
+          - unique
+      - name: customer_name
+        description: "Full name concatenated from first and last name. 
+                      May be partial if source data is incomplete."
+        tests:
+          - not_null:
+              config:
+                severity: warn
+      - name: customer_segment
+        description: "Customer segment — Consumer, Corporate, or Home Office."
+        tests:
+          - not_null
+          - accepted_values:
+              name: accepted_customer_segments
+              values: ['CONSUMER', 'CORPORATE', 'HOME OFFICE']
+      - name: customer_country
+        description: "Country of the customer."
+        tests:
+          - not_null
+
+  - name: stg_products
+    description: "Distinct products derived from order data. 
+                  One row per unique product SKU."
+    columns:
+      - name: product_id
+        description: "Unique product identifier. Primary key."
+        tests:
+          - not_null
+          - unique
+      - name: product_name
+        description: "Full product name."
+        tests:
+          - not_null
+      - name: category
+        description: "Product category name."
+        tests:
+          - not_null
+      - name: department
+        description: "Department the product belongs to."
+        tests:
+          - not_null
+      - name: product_price
+        description: "Listed product price."
+        tests:
+          - not_null
+
+  - name: stg_regions
+    description: "Distinct regions and markets derived from order data.
+                  One row per unique region."
+    columns:
+      - name: region_id
+        description: "Unique region identifier. Primary key."
+        tests:
+          - not_null
+          - unique
+      - name: region_name
+        description: "Full region name."
+        tests:
+          - not_null
+      - name: market
+        description: "Market the region belongs to — e.g. Europe, LATAM, Pacific Asia."
+        tests:
+          - not_null
+      - name: country
+        description: "Country associated with this region."
+        tests:
+          - not_null

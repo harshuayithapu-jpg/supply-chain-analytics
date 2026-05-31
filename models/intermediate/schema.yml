@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: int_orders_enriched
+    description: "Enriched order lines joining orders, customers, 
+                  products and regions. One row per order line item.
+                  This is the single source of truth feeding all mart models."
+    columns:
+      - name: order_item_id
+        description: "Primary key — unique order line identifier."
+        tests:
+          - not_null
+          - unique
+      - name: order_id
+        description: "Order identifier — one order can have multiple items."
+        tests:
+          - not_null
+      - name: customer_id
+        tests:
+          - not_null
+      - name: product_id
+        tests:
+          - not_null
+      - name: is_on_time
+        description: "TRUE if late_delivery_risk = 0."
+        tests:
+          - not_null
+      - name: is_cancelled
+        description: "TRUE if delivery_status is SHIPPING CANCELED."
+        tests:
+          - not_null
+      - name: shipping_delay_days
+        description: "Positive = late, negative = early, zero = on schedule."

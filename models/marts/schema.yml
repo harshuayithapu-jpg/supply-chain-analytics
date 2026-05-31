@@ -1,0 +1,82 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: "Central fact table. One row per order line item.
+                  Contains all measurable facts and foreign keys to all dimensions."
+    columns:
+      - name: order_item_id
+        description: "Primary key."
+        tests:
+          - not_null
+          - unique
+      - name: region_id
+        description: "Foreign key to dim_region."
+        tests:
+          - not_null
+      - name: date_key
+        description: "Foreign key to dim_date."
+        tests:
+          - not_null
+      - name: revenue
+        description: "Total sales value for this order line."
+        tests:
+          - not_null
+      - name: is_on_time
+        tests:
+          - not_null
+
+  - name: dim_product
+    description: "Product dimension with performance tier enrichment."
+    columns:
+      - name: product_id
+        description: "Primary key."
+        tests:
+          - not_null
+          - unique
+      - name: product_tier
+        tests:
+          - not_null
+          - accepted_values:
+              name: accepted_product_tier
+              values: ['A - High Value', 'B - Mid Value', 
+                       'C - Low Value', 'D - No Sales']
+
+  - name: dim_customer
+    description: "Customer dimension with lifetime value enrichment."
+    columns:
+      - name: customer_id
+        description: "Primary key."
+        tests:
+          - not_null
+          - unique
+      - name: customer_tier
+        tests:
+          - not_null
+          - accepted_values:
+              name: accepted_customer_tier
+              values: ['Platinum', 'Gold', 'Silver', 'Bronze']
+
+  - name: dim_region
+    description: "Region dimension with delivery performance enrichment."
+    columns:
+      - name: region_id
+        description: "Primary key — MD5 surrogate key."
+        tests:
+          - not_null
+          - unique
+      - name: region_performance_tier
+        tests:
+          - not_null
+          - accepted_values:
+              name: accepted_region_tier
+              values: ['High Performing', 'Average', 'Needs Improvement']
+
+  - name: dim_date
+    description: "Date spine from 2015 to 2026. One row per calendar date."
+    columns:
+      - name: date_key
+        description: "Primary key — the calendar date itself."
+        tests:
+          - not_null
+          - unique

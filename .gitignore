@@ -1,0 +1,19 @@
+# dbt
+target/
+dbt_packages/
+logs/
+
+# Credentials - NEVER push to GitHub
+profiles.yml
+.env
+
+# Raw data files - too large for GitHub
+*.csv
+*.xlsx
+*.parquet
+*.hyper
+*.twb
+*.twbx
+
+# Mac
+.DS_Store
